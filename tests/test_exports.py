@@ -72,7 +72,7 @@ def test_exports_agree_with_engine_and_golden(tmp_path, raw_files, clean_files):
 
 def test_spreadsheet_formula_injection_is_neutralized(tmp_path, clean_files):
     def hazardous(rows):
-        rows[0][0] = "=HYPERLINK(1)"
+        rows[0][0], rows[0][4] = "=HYPERLINK(1)", ""
         return rows
     store = Store(tmp_path / "db.sqlite")
     run_id, _ = store.publish(edit(clean_files, "current_risk", hazardous), DEMO_DATES)
@@ -80,5 +80,6 @@ def test_spreadsheet_formula_injection_is_neutralized(tmp_path, clean_files):
     book = openpyxl.load_workbook(BytesIO(export(run, "xlsx")[0]), read_only=True)
     values = [cell for row in book["Sources"].iter_rows(min_row=2) for cell in row if cell.value == "=HYPERLINK(1)"]
     assert len(values) == 1 and values[0].data_type == "s"
-    for row in csv.DictReader(StringIO(export(run, "csv")[0].decode("utf-8-sig"))):
-        assert not row["Source records"].startswith("=")
+    rows = list(csv.DictReader(StringIO(export(run, "csv")[0].decode("utf-8-sig"))))
+    assert any(row["Source records"] == "'=HYPERLINK(1)" for row in rows)
+    assert all(not row["Source records"].startswith("=") for row in rows)

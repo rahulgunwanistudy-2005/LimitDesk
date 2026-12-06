@@ -302,3 +302,7 @@ input::placeholder { color: #677368; }
   .surface, .decision-banner { break-inside: avoid; }
   body { background: white; color: black; }
 }
+.source-ledger { margin-bottom: 18px; }
+.source-ledger summary { padding: 11px 20px; cursor: pointer; font-size: 13px; font-weight: 670; color: var(--forest-dark); }
+.source-ledger .table-wrap { margin-inline: 0; }
+.source-ledger summary:focus-visible { outline: 2px solid #366d54; outline-offset: 3px; }

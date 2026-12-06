@@ -73,7 +73,7 @@ export type Evidence = {
 export type ReconRow = {
   index: number; asOf: string; scope: string | null; facility: string | null; group: string | null;
   state: string; flags: string[]; signedUsd: Amount; grossUsd: Amount; duplicateExcessLendingUsd: Amount;
-  duplicateExcessRiskUsd: Amount; sourceFxEffectUsd: Amount; lending: Evidence[]; risk: Evidence[];
+  duplicateExcessRiskUsd: Amount; sourceFxEffectUsd: Amount; lendingCount: number; riskCount: number; lending: Evidence[]; risk: Evidence[];
 };
 export type Rows = { rows: ReconRow[]; total: number };
 

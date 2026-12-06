@@ -32,6 +32,14 @@ jobs:
       - run: bash scripts/verify.sh
         env:
           LIMITDESK_BROWSER: '1'
+      - name: Smoke test the read-only container
+        run: |
+          set -euo pipefail
+          docker build -t limitdesk:verify .
+          docker run --detach --rm --name limitdesk-verify -p 127.0.0.1:8787:8080 limitdesk:verify
+          trap 'docker stop limitdesk-verify >/dev/null' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused \
+            http://127.0.0.1:8787/api/session | python -c 'import json, sys; s=json.load(sys.stdin); assert not s["mutable"] and s["demo"]["corrected"]'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

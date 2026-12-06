@@ -88,6 +88,13 @@ def summarize(run):
     return {**run, "report": returned}
 
 
+
+def page_row(index, row):
+    return {
+        **row, "index": index, "lendingCount": len(row["lending"]), "riskCount": len(row["risk"]),
+        "lending": row["lending"][:25], "risk": row["risk"][:25],
+    }
+
 def create_app(db_path, *, mutable=False, seeded=True, static_dir=None):
     store = Store(db_path)
     demo = seed(store) if seeded else None
@@ -147,14 +154,14 @@ def create_app(db_path, *, mutable=False, seeded=True, static_dir=None):
                 if not any(term in value.casefold() for value in values):
                     continue
             selected.append((row_index, row))
-        return {"total": len(selected), "rows": [{"index": i, **row} for i, row in selected[offset:offset + limit]]}
+        return {"total": len(selected), "rows": [page_row(i, row) for i, row in selected[offset:offset + limit]]}
 
     @app.get("/api/runs/{run_id}/rows/{row_index}")
     def row(run_id: str, row_index: int):
         values = store.get(run_id)["report"]["reconciliation"]
         if not 0 <= row_index < len(values):
             raise NotFound("Reconciliation row does not exist.")
-        return {"row": {"index": row_index, **values[row_index]}}
+        return {"row": page_row(row_index, values[row_index])}
 
     @app.get("/api/runs/{run_id}/inputs/{filename}")
     def input_file(run_id: str, filename: str):

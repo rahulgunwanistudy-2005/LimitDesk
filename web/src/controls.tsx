@@ -93,9 +93,9 @@ export function Overview({ run, session, correct }: { run: Run; session: Session
   </>;
 }
 
-function reported(rows: ReconRow["lending"]) {
+function reported(rows: ReconRow["lending"], count: number) {
   if (rows.length === 0) return <span className="muted">—</span>;
-  if (rows.length > 1) return <span className="muted">{rows.length} source rows</span>;
+  if (count > 1) return <span className="muted">{count} source rows</span>;
   return <NumberCell value={rows[0].sourceUsd}/>;
 }
 
@@ -128,6 +128,8 @@ function EvidencePanel({ row, session, panel }: {
         <div><dt>Trusted normalized USD</dt><dd><NumberCell value={item.normalizedUsd} base/></dd></div>
       </dl>
     </div>)}
+    {row.lendingCount + row.riskCount > row.lending.length + row.risk.length &&
+      <p className="inline-note">Showing the first 25 records per source. The workbook and original input downloads include all records.</p>}
   </aside>;
 }
 
@@ -159,6 +161,18 @@ export function Reconciliation({ run, session, target }: { run: Run; session: Se
       <div><span>Matched-pair tolerance</span><strong>${run.report.toleranceUsd}</strong></div>
       <p>Amounts in USD millions unless labeled. Variance excludes unmatched and quarantined records.</p>
     </div>
+    <details className="surface source-ledger">
+      <summary>Source totals and exclusions</summary>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Source totals">
+        <table><thead><tr><th>Feed</th><th className="numeric">Reported USD M</th><th className="numeric">Eligible USD M</th>
+          <th className="numeric">Known excluded USD M</th><th className="numeric">Excluded amount unknown</th></tr></thead>
+          <tbody>{Object.entries(run.report.feeds).filter(([slot]) => period === "all" || slot.startsWith(period)).map(([slot, feed]) =>
+            <tr key={slot}><th scope="row">{feedNames[slot]}</th><td className="numeric"><NumberCell value={feed.reportedUsd}/></td>
+              <td className="numeric"><NumberCell value={feed.eligibleUsd}/></td><td className="numeric"><NumberCell value={feed.excludedReportedUsd}/></td>
+              <td className="numeric">{feed.unknownExcludedRows} rows</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
     {run.report.feedIssues.length > 0 && <div className="surface panel feed-alerts">
       <h2>Feed exceptions</h2>
       {run.report.feedIssues.map(feed => <p key={feed.feed}><strong>{feedNames[feed.feed]}</strong> · {niceDate(feed.asOf)} · {feed.flags.map(flag => session.flagLabels[flag]).join(", ")}</p>)}
@@ -191,7 +205,7 @@ export function Reconciliation({ run, session, target }: { run: Run; session: Se
                   }
                 }}>{item.facility ? `Facility ${item.facility}` : "Unmapped row"}</button>
                 <small>{period === "all" ? niceDate(item.asOf) : item.group ?? "Group unavailable"}</small></th>
-              <td className="numeric">{reported(item.lending)}</td><td className="numeric">{reported(item.risk)}</td>
+              <td className="numeric">{reported(item.lending, item.lendingCount)}</td><td className="numeric">{reported(item.risk, item.riskCount)}</td>
               <td><Badge state={item.state}/>{item.flags[0] && <small>{session.flagLabels[item.flags[0]]}</small>}</td>
             </tr>)}</tbody>
           </table></div>}

@@ -60,7 +60,7 @@ def neutral(value):
 def exception_csv(run):
     report = run["report"]
     handle = StringIO(newline="")
-    writer = csv.writer(handle)
+    writer = csv.writer(handle, lineterminator="\n")
     writer.writerow([
         "Run ID", "As of", "Dataset", "Units", "Controls", "Limit status", "Result digest", "Input SHA-256",
         "Business date", "Scope", "Facility or group", "Flag", "Source records", "Known impact USD", "Corrective action",
@@ -184,6 +184,7 @@ def pdf(run):
     right = page_width - 42
     drawing.setTitle(f"LimitDesk control pack {run['report']['asOf']}")
     drawing.setAuthor("Rahul Gunwani")
+    drawing.setCreator("LimitDesk")
     r = run["report"]
     limit, m = r["limits"][0], r["movement"]
     ink, green, muted, rule = "#202622", "#205949", "#52635b", "#bec8bd"
@@ -247,7 +248,10 @@ def pdf(run):
     for stamp, _, facility, flag, records, _ in all_exceptions(r):
         grouped.setdefault((stamp, facility, records), []).append(flag)
     if not grouped:
-        text("No data or policy exceptions. Record the limit decision in the run history.", 42, 286, size=9)
+        action = ("Escalate the confirmed breach to the credit risk owner and record the decision."
+                  if limit["status"] == "confirmed_breach"
+                  else "Record the limit outcome in the run history.")
+        text(action, 42, 286, size=9)
     for i, ((_, facility, _), flags) in enumerate(list(grouped.items())[:3]):
         y = 287 - 21 * i
         label = " / ".join(LABELS[flag] for flag in flags)

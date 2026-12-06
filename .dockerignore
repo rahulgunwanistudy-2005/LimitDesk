@@ -1,0 +1,11 @@
+.git
+.github
+.local
+.venv
+**/__pycache__
+**/.pytest_cache
+web/node_modules
+web/.next
+web/out
+web/test-results
+web/playwright-report

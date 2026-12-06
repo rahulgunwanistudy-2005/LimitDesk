@@ -63,7 +63,7 @@ export function History({ run, mutable, revision, review }: { run: Run; mutable:
     <section className="surface panel">
       <div className="panel-heading"><div><h2>Recent runs</h2><p>Open a run to see its snapshots and decision</p></div></div>
       {!recent?.data ? <RequestState error={recent?.error} retry={() => setRetry(retry + 1)}/>
-        : <div className="table-wrap"><table>
+        : <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
           <thead><tr><th>Run</th><th>Business date</th><th>Controls</th><th>Limit assessment</th></tr></thead>
           <tbody>{recent.data.runs.map(item => <tr key={item.id} className={item.id === run.id ? "selected" : ""}>
             <th scope="row"><a className="plain-link mono" href={`#run/${item.id}/history`}>{item.id.slice(0, 10)}</a>

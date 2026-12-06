@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { getJson, niceDate, tabs, useRequest, type Run, type Session, type Tab } from "./data";
-import { Badge, Brand, Icon, RequestState } from "./ui";
+import { Brand, Icon, RequestState } from "./ui";
 import { Movements, Overview, Reconciliation } from "./controls";
 import { Exports, History } from "./history";
 

@@ -27,7 +27,7 @@ export function Overview({ run, session, correct }: { run: Run; session: Session
     ? `${issueCount} open ${issueCount === 1 ? "exception" : "exceptions"}. The lending total can inform escalation while the source evidence is corrected.`
     : limit.flag ? session.flagActions[limit.flag]
     : limit.status === "confirmed_breach"
-      ? `Validated exposure is $ ${money(limit.breachUsd)}M above the limit. Record the escalation in the run history.`.replace("$ ", "$")
+      ? `Validated exposure is $${money(limit.breachUsd)}M above the limit. Record the escalation in the run history.`
       : "Lending and risk reporting reconciled within the configured tolerance.";
   return <>
     <section className={`decision-banner decision-${alert}`} aria-labelledby="decision-heading">
@@ -56,7 +56,7 @@ export function Overview({ run, session, correct }: { run: Run; session: Session
     <div className="overview-grid">
       <section className="surface panel source-panel">
         <div className="panel-heading"><div><h2>Source snapshots</h2><p>{niceDate(r.asOf)} · Delivered by 18:00 UTC</p></div><Icon name="clock" size={20}/></div>
-        <div className="table-wrap"><table>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
           <thead><tr><th>Source</th><th>Freshness</th><th className="numeric">Reported USD M</th></tr></thead>
           <tbody>{["current_lending", "current_risk"].map(key => {
             const feed = r.feeds[key];
@@ -179,7 +179,7 @@ export function Reconciliation({ run, session, target }: { run: Run; session: Se
         </div>
         {!records?.data ? <RequestState error={records?.error} retry={() => retry(again + 1)}/> : rows.length === 0
           ? <p className="inline-note">No facilities match these filters.</p>
-          : <div className="table-wrap"><table>
+          : <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
             <thead><tr><th>Facility</th><th className="numeric">Lending</th><th className="numeric">Risk</th><th>Control</th></tr></thead>
             <tbody>{rows.map(item => <tr key={item.index} className={row?.index === item.index ? "selected" : ""}>
               <th scope="row"><button className="row-button" aria-pressed={row?.index === item.index}
@@ -240,7 +240,7 @@ export function Movements({ run, session }: { run: Run; session: Session }) {
     <section className="surface panel drivers">
       <div className="panel-heading"><div><h2>Facility movement drivers</h2><p>Amounts in USD millions</p></div></div>
       {m.driverCount === 0 ? <p className="inline-note">{m.changeUsd === null ? "Both periods need eligible lending to compute the bridge." : "No facility movements."}</p>
-        : <div className="table-wrap"><table>
+        : <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
           <thead><tr><th>Facility</th><th>Source lending records</th><th className="numeric">Drawdown</th><th className="numeric">Repayment</th>
             <th className="numeric">FX</th><th className="numeric">Residual</th><th className="numeric">Net change</th></tr></thead>
           <tbody>{m.drivers.map(driver => <tr key={driver.facility}>

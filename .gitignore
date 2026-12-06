@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.local/
+*.sqlite*
+node_modules/
+dist/
+test-results/
+playwright-report/
+.pnpm-store/
+.DS_Store

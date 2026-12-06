@@ -1,0 +1,21 @@
+{
+  "units": "USD, except utilizationPercent",
+  "prior": "92000000.00",
+  "initialRiskReported": "128000000.00",
+  "duplicateExcess": "20000000.00",
+  "fxOverstatement": "3000000.00",
+  "correctedRiskReported": "105000000.00",
+  "current": "105000000.00",
+  "movement": "13000000.00",
+  "drawdowns": "10000000.00",
+  "repayments": "-2000000.00",
+  "fx": "5000000.00",
+  "residual": "0.00",
+  "limit": "100000000.00",
+  "headroom": "-5000000.00",
+  "utilizationPercent": "105.00",
+  "breach": "5000000.00",
+  "initialFlags": ["DUPLICATE_KEY", "SOURCE_FX_STALE", "SOURCE_FX_MISMATCH"],
+  "initialLimitStatus": "potential_breach",
+  "correctedLimitStatus": "confirmed_breach"
+}

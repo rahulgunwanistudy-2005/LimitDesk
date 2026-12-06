@@ -65,9 +65,9 @@ The counts describe engineered fixtures. They do not estimate detection across u
 | `pnpm --dir web build` | TypeScript checked and Next.js exported static routes |
 | `python -m scripts.smoke` | 6 frontend scripts, 2 seeded runs, 6 successful export downloads over ASGI |
 | `pdftotext -layout docs/samples/golden-control-pack.pdf -` | One page, expected exposure and movement, and source fingerprints visible |
-| `pnpm --dir web exec playwright test --list` | 3 browser checks collected |
+| `LIMITDESK_BROWSER=1 bash scripts/verify.sh` | All 3 Chromium checks passed, including desktop and mobile accessibility checks |
 
-The browser workflow covers the fresh upload through all three downloaded files, malformed inputs and retry, keyboard use, desktop evidence and the read-only mobile flow. GitHub Actions runs the Chromium workflow on each push. The local sandbox refused inbound loopback binding and restricted Chromium’s process registration.
+The browser workflow covers the fresh upload through all three downloaded files, malformed inputs and retry, keyboard use, desktop evidence and the read-only mobile flow. GitHub Actions runs the Chromium workflow on each push and attaches screenshots from the desktop and mobile walkthroughs. The local sandbox refused inbound loopback binding and restricted Chromium’s process registration.
 
 ## Sponsor status
 

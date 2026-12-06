@@ -149,6 +149,13 @@ def create_app(db_path, *, mutable=False, seeded=True, static_dir=None):
             selected.append((row_index, row))
         return {"total": len(selected), "rows": [{"index": i, **row} for i, row in selected[offset:offset + limit]]}
 
+    @app.get("/api/runs/{run_id}/rows/{row_index}")
+    def row(run_id: str, row_index: int):
+        values = store.get(run_id)["report"]["reconciliation"]
+        if not 0 <= row_index < len(values):
+            raise NotFound("Reconciliation row does not exist.")
+        return {"row": {"index": row_index, **values[row_index]}}
+
     @app.get("/api/runs/{run_id}/inputs/{filename}")
     def input_file(run_id: str, filename: str):
         if filename not in FILENAME_TO_SLOT:
@@ -214,7 +221,7 @@ def create_app(db_path, *, mutable=False, seeded=True, static_dir=None):
 
     if static_dir and (Path(static_dir) / "index.html").is_file():
         root = Path(static_dir)
-        app.mount("/assets", StaticFiles(directory=root / "assets"), name="assets")
+        app.mount("/_next", StaticFiles(directory=root / "_next"), name="next")
 
         @app.get("/", include_in_schema=False)
         def workstation():
@@ -229,5 +236,5 @@ def build():
         os.getenv("LIMITDESK_DB", str(root / ".local" / "limitdesk.sqlite")),
         mutable=os.getenv("LIMITDESK_MODE") == "local",
         seeded=os.getenv("LIMITDESK_SEED", "1") == "1",
-        static_dir=root / "web" / "dist",
+        static_dir=root / "web" / "out",
     )

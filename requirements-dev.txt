@@ -7,3 +7,5 @@ packaging==26.0
 pluggy==1.6.0
 pypdf==6.19.0
 pytest==9.0.2
+et-xmlfile==2.0.0
+openpyxl==3.1.5

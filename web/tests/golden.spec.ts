@@ -61,22 +61,27 @@ test("uploads a fresh run, inspects evidence, publishes a correction and downloa
 
 test("preserves a run after a malformed upload and recovers from a failed fetch", async ({ page }) => {
   await page.goto("/");
+  const before = await (await page.request.get("/api/runs")).json();
   await page.getByRole("button", { name: "New run" }).click();
   await page.getByLabel("Prior date").fill("2026-12-03");
   await page.getByLabel("As-of date").fill("2026-12-04");
-  await page.getByLabel("CSV files").setInputFiles({
-    name: "current_risk.csv", mimeType: "text/csv", buffer: Buffer.from("wrong,header\n"),
-  });
+  const malformed = await Promise.all(files.map(async slot => ({
+    name: slot + ".csv",
+    mimeType: "text/csv",
+    buffer: slot === "current_risk" ? Buffer.from("wrong,header\n") : await readFile(resolve(fixtures, slot + ".csv")),
+  })));
+  await page.getByLabel("CSV files").setInputFiles(malformed);
   await page.getByRole("button", { name: "Reconcile inputs" }).click();
-  await expect(page.getByRole("alert")).toContainText("Required reference files missing");
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText("current_risk.csv has the wrong version 1 headers");
   await page.getByRole("button", { name: "Cancel" }).click();
+  expect(await (await page.request.get("/api/runs")).json()).toEqual(before);
 
   await page.route("**/api/session", route => route.fulfill({ status: 503, json: { detail: "Temporary test outage." } }), { times: 1 });
   await page.reload();
-  await expect(page.getByRole("alert")).toContainText("Temporary test outage.");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Temporary test outage.");
   await page.getByRole("button", { name: "Retry" }).click();
   await expect(page.getByRole("button", { name: "New run" })).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
 });
 
 test("seeded mobile walkthrough is read-only and keeps evidence below the ledger", async ({ page }, info) => {

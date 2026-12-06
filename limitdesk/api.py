@@ -10,7 +10,7 @@ from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .contracts import HEADERS, MAX_BUNDLE, MAX_FILE, SLOTS, Dates, InputError
+from .contracts import HEADERS, MAX_BUNDLE, MAX_FILE, Dates, InputError
 from .demo import seed
 from .positions import ACTIONS, LABELS
 from .store import Conflict, NotFound, Store
